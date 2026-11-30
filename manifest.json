@@ -1,0 +1,15 @@
+{
+  "name": "Objectif 18",
+  "short_name": "Objectif 18",
+  "description": "Prépa au concours de caporal de sapeur-pompier professionnel",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c0d10",
+  "theme_color": "#0c0d10",
+  "lang": "fr",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
