@@ -50,7 +50,7 @@ function render() {
 }
 let after = null;
 function setNav(name) {
-  const map = { accueil: 'accueil', seance: 'accueil', outils: 'outils', bip: 'outils', ppa: 'outils', nage: 'outils', jourj: 'outils', simu: 'outils', perfs: 'perfs', tete: 'tete', quiz: 'tete', texte: 'tete', entretien: 'tete', mental: 'tete', plus: 'plus', admin: 'plus', recup: 'plus', reglages: 'plus' };
+  const map = { tuto: 'plus', accueil: 'accueil', seance: 'accueil', outils: 'outils', bip: 'outils', ppa: 'outils', nage: 'outils', jourj: 'outils', simu: 'outils', perfs: 'perfs', tete: 'tete', quiz: 'tete', texte: 'tete', entretien: 'tete', mental: 'tete', plus: 'plus', admin: 'plus', recup: 'plus', reglages: 'plus' };
   document.querySelectorAll('nav.tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === map[name]));
   document.querySelector('nav.tabs').style.display = S.onboarded ? '' : 'none';
 }
@@ -153,7 +153,8 @@ routes.accueil = () => {
     <a class="tile" href="#/entretien"><span>🎤</span>Entretien</a>
     <a class="tile" href="#/mental"><span>🧠</span>Mental</a>
     <a class="tile" href="#/admin"><span>📋</span>Checklist</a>
-  </div>`;
+  </div>
+  <a class="item" href="#/tuto"><span>🎬</span><div><b>Voir le tuto vidéo</b><small>Comment marche l'appli, en 6 min</small></div></a>`;
 };
 function planList(w) {
   const done = w.done.slice();
@@ -437,9 +438,15 @@ routes.mental = () => {
 // ======================================================================
 routes.plus = () => `
   <h1 class="title">Plus</h1>
+  <a class="item" href="#/tuto"><span>🎬</span><div><b>Voir le tuto vidéo</b><small>Comment marche l'appli, en 6 min</small></div></a>
   <a class="item" href="#/admin"><span>📋</span><div><b>Checklist admin</b><small>Voie SPV, inscription, documents, jour J</small></div></a>
   <a class="item" href="#/recup"><span>🩹</span><div><b>Récup & prévention</b><small>Échauffement, mobilité, conseils</small></div></a>
   <a class="item" href="#/reglages"><span>⚙️</span><div><b>Réglages</b><small>Concours, gilet, piscine, rappels, synchro</small></div></a>`;
+
+routes.tuto = () => `
+  <div class="topbar"><a href="#/plus" class="back">‹</a><h2>🎬 Tuto vidéo</h2></div>
+  <video src="tuto.mp4" controls playsinline preload="metadata" poster="icons/icon-512.png" style="width:100%;border-radius:16px;background:#000;margin-top:8px"></video>
+  <p class="hint">Mets pause pour lire les sous-titres tranquillement.</p>`;
 
 routes.admin = () => {
   const groups = [...new Set(DATA.CHECKLIST.map((c) => c.groupe))];
