@@ -50,7 +50,7 @@ function render() {
 }
 let after = null;
 function setNav(name) {
-  const map = { tuto: 'plus', accueil: 'accueil', seance: 'accueil', outils: 'outils', bip: 'outils', ppa: 'outils', nage: 'outils', jourj: 'outils', simu: 'outils', perfs: 'perfs', tete: 'tete', quiz: 'tete', texte: 'tete', entretien: 'tete', mental: 'tete', plus: 'plus', admin: 'plus', recup: 'plus', reglages: 'plus' };
+  const map = { tuto: 'plus', accueil: 'accueil', seance: 'accueil', outils: 'outils', bip: 'outils', ppa: 'outils', nage: 'outils', jourj: 'outils', simu: 'outils', perfs: 'perfs', tete: 'tete', quiz: 'tete', texte: 'tete', entretien: 'tete', mental: 'tete', plus: 'plus', admin: 'plus', recup: 'plus', reglages: 'plus', exo: 'accueil', exos: 'plus' };
   document.querySelectorAll('nav.tabs a').forEach((a) => a.classList.toggle('on', a.dataset.tab === map[name]));
   document.querySelector('nav.tabs').style.display = S.onboarded ? '' : 'none';
 }
@@ -178,12 +178,14 @@ routes.seance = (type = 'PPA') => {
   <div class="card"><p>${esc(ses.focus)}</p><p class="muted small">≈ ${ses.duree} min · Phase ${E.PHASES[pi.phase].nom}${ses.deload ? ' · allégée' : ''}${S.adj[type] ? ` · niveau ${S.adj[type] > 0 ? '+' : ''}${S.adj[type]}` : ''}</p>
     <label class="small">Changer de séance <select onchange="go('seance/'+this.value)">${types.map((t) => `<option value="${t}" ${t === type ? 'selected' : ''}>${E.TITLES[t]}</option>`).join('')}</select></label>
   </div>
-  ${type !== 'MOBILITE' ? `<details class="card"><summary>🔥 Échauffement (8 min)</summary><ul class="list">${DATA.ECHAUFFEMENT.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
+  ${type !== 'NAGE' ? `<a class="item" href="#/exo/bases"><span>🆕</span><div><b>Nouveau en salle ?</b><small>Séries, répétitions, choisir sa charge : les bases en 2 min</small></div></a>` : ''}
+  ${type !== 'MOBILITE' ? `<details class="card"><summary>🔥 Échauffement (8 min)</summary><ul class="list">${DATA.ECHAUFFEMENT.map((x) => `<li>${esc(x)}${howBtns(x)}</li>`).join('')}</ul></details>` : ''}
   <div class="exos">${ses.exercices.map((x, i) => {
     const n = seanceState.sets[i] || 0;
     return `<div class="exo ${n >= x.sets ? 'ok' : ''}">
       <div class="exo-h"><b>${esc(x.nom)}</b><span class="muted small">${x.sets > 1 ? `${x.sets} séries` : ''}${x.repos && x.repos !== '—' ? ` · repos ${x.repos}` : ''}</span></div>
       ${x.detail ? `<p class="small">${esc(x.detail)}</p>` : ''}
+      ${howBtns(x.nom, type)}
       <div class="sets">${Array.from({ length: x.sets }, (_, k) => `<button class="set ${k < n ? 'on' : ''}" onclick="A.set(${i},${k + 1})">${k + 1}</button>`).join('')}
       ${x.repos && x.repos !== '—' ? `<button class="set rest" onclick="A.rest('${x.repos}')">⏱</button>` : ''}</div>
     </div>`;
@@ -439,9 +441,53 @@ routes.mental = () => {
 routes.plus = () => `
   <h1 class="title">Plus</h1>
   <a class="item" href="#/tuto"><span>🎬</span><div><b>Voir le tuto vidéo</b><small>Comment marche l'appli, en 6 min</small></div></a>
+  <a class="item" href="#/exos"><span>📖</span><div><b>Exercices expliqués</b><small>Chaque mouvement animé, réglages, erreurs à éviter</small></div></a>
   <a class="item" href="#/admin"><span>📋</span><div><b>Checklist admin</b><small>Voie SPV, inscription, documents, jour J</small></div></a>
   <a class="item" href="#/recup"><span>🩹</span><div><b>Récup & prévention</b><small>Échauffement, mobilité, conseils</small></div></a>
   <a class="item" href="#/reglages"><span>⚙️</span><div><b>Réglages</b><small>Concours, gilet, piscine, rappels, synchro</small></div></a>`;
+
+// ======================================================================
+// FICHES EXERCICES
+// ======================================================================
+function howBtns(nom, type) {
+  const ids = FICHES.match(nom, type);
+  if (!ids.length) return '';
+  const lab = ids.length === 1 ? '📖 Comment faire ?' : null;
+  return `<div class="how">${ids.map((id) => `<a class="howbtn" href="#/exo/${id}">${lab || '📖 ' + esc(shortName(id))}</a>`).join('')}</div>`;
+}
+function shortName(id) { return FICHES.F[id].nom.replace(/ \(.*\)$/, '').replace(/ aux haltères.*| à la barre| avec un kettlebell| à la poulie basse.*/i, ''); }
+function back() { if (history.length > 1) history.back(); else go('exos'); }
+
+routes.exos = () => `
+  <div class="topbar"><a href="#/plus" class="back">‹</a><h2>📖 Exercices expliqués</h2></div>
+  <a class="item" href="#/exo/bases"><span>🆕</span><div><b>Les bases de la salle</b><small>Vocabulaire, choisir sa charge, règles d'or</small></div></a>
+  ${FICHES.GROUPES.map(([g, ids]) => `<div class="card"><h3>${esc(g)}</h3>${ids.map((id) => `<a class="exo-link" href="#/exo/${id}"><span>${esc(FICHES.F[id].nom)}</span><span class="muted">›</span></a>`).join('')}</div>`).join('')}`;
+
+routes.exo = (id) => {
+  if (id === 'bases') {
+    const B = FICHES.BASES;
+    return `
+  <div class="topbar"><a href="javascript:back()" class="back">‹</a><h2>🆕 Les bases</h2></div>
+  <div class="card"><h3>Le vocabulaire</h3><dl class="lex">${B.lexique.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div>
+  <div class="card"><h3>Les règles d'or</h3><ul class="list small">${B.regles.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+  <a class="btn sec" href="#/exos" style="width:100%">Voir tous les exercices</a>`;
+  }
+  const f = FICHES.F[id];
+  if (!f) return routes.exos();
+  const sec = (titre, arr, cls = 'list') => arr && arr.length ? `<div class="card"><h3>${titre}</h3><${cls === 'ol' ? 'ol' : 'ul'} class="list small">${arr.map((x) => `<li>${esc(x)}</li>`).join('')}</${cls === 'ol' ? 'ol' : 'ul'}></div>` : '';
+  after = () => FIG.play(document.getElementById('fig'), f);
+  return `
+  <div class="topbar"><a href="javascript:back()" class="back">‹</a><h2>${esc(f.nom)}</h2></div>
+  <div class="figbox"><div id="fig"></div><p class="hint center">${f.poses.length > 1 ? 'Le mouvement en boucle · touche pour mettre en pause' : 'La bonne position'}</p></div>
+  <div class="card"><p class="small"><b>📍 Où :</b> ${esc(f.ou)}</p><p class="small"><b>💪 Travaille :</b> ${esc(f.muscles)}</p></div>
+  ${sec('⚙️ Mise en place', f.reglage, 'ol')}
+  ${sec('▶️ Le mouvement', f.etapes, 'ol')}
+  ${sec('✅ Points clés', f.cles)}
+  ${sec('❌ Erreurs fréquentes', f.erreurs)}
+  <div class="card"><p class="small"><b>🌬️ Respiration :</b> ${esc(f.souffle)}</p><p class="small"><b>⚖️ Quelle charge :</b> ${esc(f.charge)}</p>
+  ${f.facile && f.facile !== '—' ? `<p class="small"><b>🟢 Trop dur ?</b> ${esc(f.facile)}</p>` : ''}${f.dur && f.dur !== '—' ? `<p class="small"><b>🔴 Trop facile ?</b> ${esc(f.dur)}</p>` : ''}</div>
+  <p class="hint">Un doute sur une machine ? Demande à un coach du club de te montrer le réglage la première fois.</p>`;
+};
 
 routes.tuto = () => `
   <div class="topbar"><a href="#/plus" class="back">‹</a><h2>🎬 Tuto vidéo</h2></div>
@@ -460,8 +506,8 @@ routes.admin = () => {
 
 routes.recup = () => `
   <div class="topbar"><a href="#/plus" class="back">‹</a><h2>🩹 Récup & prévention</h2></div>
-  <div class="card"><h3>Échauffement type</h3><ol class="list small">${DATA.ECHAUFFEMENT.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>
-  <div class="card"><h3>Routine mobilité</h3><ol class="list small">${DATA.MOBILITE.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><a class="btn sm sec" href="#/seance/MOBILITE">Lancer comme séance</a></div>
+  <div class="card"><h3>Échauffement type</h3><ol class="list small">${DATA.ECHAUFFEMENT.map((x) => `<li>${esc(x)}${howBtns(x)}</li>`).join('')}</ol></div>
+  <div class="card"><h3>Routine mobilité</h3><ol class="list small">${DATA.MOBILITE.map((x) => `<li>${esc(x)}${howBtns(x)}</li>`).join('')}</ol><a class="btn sm sec" href="#/seance/MOBILITE">Lancer comme séance</a></div>
   <div class="card"><h3>Conseils</h3><ul class="list small">${DATA.CONSEILS_RECUP.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
 
 routes.reglages = () => {
